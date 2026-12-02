@@ -177,3 +177,11 @@ Open http://127.0.0.1:8080. To return to the live local API edition, run the nor
 ## Limitations and next research steps
 
 This is an academic screening atlas. Its 4 km grid cannot resolve building or street-level inundation. The regional outline represents a published study footprint. The terrain score weights are experimental, and no local accuracy percentage has been validated. Rainfall totals and settlement estimates come from different periods and describe context. Local drainage capacity, tides, embankments, storm duration and building vulnerability would require additional data. Future work should validate event-specific SAR change against independent observations and assess the classifier on geographically separated labelled data.
+
+## Vercel hosting
+
+The root vercel.json builds the offline web atlas using the committed FastAPI
+response snapshots. Import Sarthak-2085/FloodSight with the repository root as
+the project root. Production pushes to main rebuild the site automatically.
+The Python API and geospatial pipelines run locally with the commands above.
+Refresh the snapshots with backend.export_demo before publishing dataset changes.
