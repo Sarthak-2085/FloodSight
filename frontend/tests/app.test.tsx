@@ -52,12 +52,20 @@ function fixtures() {
   observe();
   vi.stubGlobal("fetch", async (path: string) => ({
     ok: true,
-    json: async () => fixture(path.split("/").pop()!),
+    json: async () =>
+      fixture(
+        (path.includes("scope=vasai") ? "vasai/" : "") +
+          path.split("/").pop()!.split("?")[0],
+      ),
   }));
 }
 it("renders overview values, navigates, and filters zones", async () => {
   fixtures();
   render(<App />);
+  await screen.findByText("5,353.9");
+  fireEvent.change(screen.getByLabelText("Study area"), {
+    target: { value: "vasai" },
+  });
   await screen.findByText("216.1");
   expect(screen.getByText("Zone distribution")).toBeTruthy();
   fireEvent.click(screen.getByRole("link", { name: "Analysis" }));
@@ -75,7 +83,7 @@ it("renders overview values, navigates, and filters zones", async () => {
 it("maps a zone click and toggles layers", async () => {
   fixtures();
   const { container } = render(
-    <MapView regions={fixture("regions")} onExpand={() => {}} />,
+    <MapView regions={fixture("vasai/regions")} onExpand={() => {}} />,
   );
   const path = container.querySelector("path.leaflet-interactive")!;
   expect(path).toBeTruthy();
@@ -112,6 +120,10 @@ it("renders the empty historical archive and methodology", async () => {
   fixtures();
   window.location.hash = "events";
   render(<App />);
+  await screen.findByText("Mumbai monsoon flood");
+  fireEvent.change(screen.getByLabelText("Study area"), {
+    target: { value: "vasai" },
+  });
   await screen.findByText("No verified events in this dataset");
   fireEvent.click(screen.getByText("Explore data sources"));
   await screen.findByText("Offline topographic basemap");
@@ -123,5 +135,36 @@ it("requests the real API route in local mode", async () => {
   vi.stubGlobal("fetch", fetcher);
   const r = await get<any[]>("regions");
   expect(fetcher.mock.calls[0][0]).toBe("/api/regions");
-  expect(r).toHaveLength(18);
+  expect(r).toHaveLength(426);
+});
+
+it("shows georeferenced satellite imagery and regional factor layers", async () => {
+  fixtures();
+  const { container } = render(
+    <MapView large regions={fixture("regions")} onExpand={() => {}} />,
+  );
+  expect(container.querySelector('img[src*="mmr.webp"]')).toBeTruthy();
+  const layer = screen.getByLabelText("Map layer");
+  fireEvent.change(layer, { target: { value: "optical" } });
+  expect(
+    container.querySelector('img[src*="thane-creek-optical.jpg"]'),
+  ).toBeTruthy();
+  expect(
+    container.querySelector('img[src*="thane-creek-water.png"]'),
+  ).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Highlight water candidates"));
+  expect(
+    container.querySelector('img[src*="thane-creek-water.png"]'),
+  ).toBeNull();
+  fireEvent.change(layer, { target: { value: "radar" } });
+  expect(container.querySelector('img[src*="thane-radar.png"]')).toBeTruthy();
+  fireEvent.change(layer, { target: { value: "rainfall" } });
+  expect(container.querySelector('img[src*="thane-radar.png"]')).toBeNull();
+  fireEvent.change(screen.getByLabelText("Explore locality"), {
+    target: { value: "Navi Mumbai" },
+  });
+  expect(screen.getByLabelText("Explore locality")).toHaveProperty(
+    "value",
+    "Navi Mumbai",
+  );
 });

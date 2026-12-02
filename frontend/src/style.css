@@ -946,3 +946,152 @@ footer span {
   border: 1px solid #7aacb8;
   border-radius: 5px;
 }
+.location label {
+  font-size: 11px;
+  color: #6d7d71;
+  font-weight: 550;
+}
+.location select {
+  max-width: 100%;
+  background: transparent;
+  color: #294a38;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding-right: 6px;
+}
+.source-link {
+  color: #2c7053;
+  text-decoration: underline;
+}
+.evidence-guide {
+  margin-bottom: 18px;
+}
+.evidence-columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 16px;
+}
+.evidence-columns > div {
+  padding: 12px 15px;
+  background: #f1f5ec;
+  border-radius: 6px;
+}
+.evidence-columns strong {
+  font-size: 14px;
+}
+.source-grid {
+  align-items: start;
+}
+.factor-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12px 18px;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.factor-controls label {
+  font-size: 13px;
+  color: #536958;
+}
+.factor-controls select,
+.locality-picker {
+  background: #f3f6ee;
+  border: 1px solid #d6dfd2;
+  border-radius: 5px;
+  padding: 6px;
+  font-size: 13px;
+}
+.map-footnote {
+  padding: 0 20px 14px;
+  font-size: 12px;
+  color: #627466;
+}
+.map-info {
+  max-width: 270px;
+}
+.map-info p {
+  font-size: 12px;
+  margin: 5px 0;
+}
+.map-panel .legend {
+  line-height: 1.3;
+}
+@media (max-width: 680px) {
+  .page-heading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .location {
+    display: flex;
+    width: 100%;
+    padding: 6px 10px;
+  }
+  .location div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .location select {
+    max-width: 75vw;
+  }
+  .evidence-columns {
+    grid-template-columns: 1fr;
+  }
+  .map-info {
+    max-width: 215px;
+  }
+}
+.scene-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+  padding: 14px 19px;
+  background: #eaf0e6;
+  border: 1px solid #d5dfd1;
+  border-radius: 10px;
+}
+.scene-images {
+  display: flex;
+  gap: 3px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.scene-images img {
+  width: 67px;
+  height: 76px;
+  object-fit: cover;
+}
+.scene-card p {
+  margin-top: 5px;
+  font-size: 14px;
+}
+.scene-card .pill {
+  white-space: nowrap;
+  margin-left: auto;
+  background: #fff;
+}
+.factor-controls input {
+  accent-color: #427450;
+}
+@media (max-width: 720px) {
+  .scene-card {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .scene-images img {
+    width: 48px;
+    height: 55px;
+  }
+  .scene-card > div:nth-child(2) {
+    flex: 1;
+    min-width: 180px;
+  }
+  .scene-card .pill {
+    margin-left: 0;
+  }
+}

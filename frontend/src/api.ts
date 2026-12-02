@@ -1,5 +1,10 @@
 import type { Geometry } from "geojson";
+export type Scope = "mmr" | "vasai";
 export type Region = {
+  locality: string;
+  population_density: number | null;
+  built_pct: number | null;
+  rainfall: number | null;
   id: string;
   name: string;
   elevation: number;
@@ -22,6 +27,7 @@ export type Dashboard = {
   demo: boolean;
 };
 export type Source = {
+  url?: string;
   name: string;
   provider: string;
   kind: string;
@@ -55,8 +61,14 @@ export const colors: Record<string, string> = {
 export const fmt = (value: number) =>
   value.toLocaleString("en-IN", { maximumFractionDigits: 1 });
 export const snapshot = import.meta.env.VITE_STATIC_DEMO === "1";
-export async function get<T>(name: string, signal?: AbortSignal): Promise<T> {
-  const url = snapshot ? "/demo/" + name + ".json" : "/api/" + name;
+export async function get<T>(
+  name: string,
+  signal?: AbortSignal,
+  scope: Scope = "mmr",
+): Promise<T> {
+  const url = snapshot
+    ? "/demo/" + (scope === "vasai" ? "vasai/" : "") + name + ".json"
+    : "/api/" + name + (scope === "vasai" ? "?scope=vasai" : "");
   const res = await fetch(url, { signal });
   if (!res.ok)
     throw new Error(
@@ -64,13 +76,13 @@ export async function get<T>(name: string, signal?: AbortSignal): Promise<T> {
     );
   return res.json();
 }
-export const load = async (signal?: AbortSignal) => {
+export const load = async (signal?: AbortSignal, scope: Scope = "mmr") => {
   const [dash, regions, events, sources, metrics] = await Promise.all([
-    get<Dashboard>("dashboard", signal),
-    get<Region[]>("regions", signal),
-    get<EventRecord[]>("flood-events", signal),
-    get<Source[]>("data-sources", signal),
-    get<Metrics>("metrics", signal),
+    get<Dashboard>("dashboard", signal, scope),
+    get<Region[]>("regions", signal, scope),
+    get<EventRecord[]>("flood-events", signal, scope),
+    get<Source[]>("data-sources", signal, scope),
+    get<Metrics>("metrics", signal, scope),
   ]);
   return { dash, regions, events, sources, metrics };
 };

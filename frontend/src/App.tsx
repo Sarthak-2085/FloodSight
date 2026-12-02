@@ -32,6 +32,7 @@ import {
   fmt,
   snapshot,
   type Data,
+  type Scope,
   type Region,
   type Dashboard,
 } from "./api";
@@ -47,7 +48,7 @@ type Page = (typeof tabs)[number][0];
 const headings = {
   overview: [
     "Regional overview",
-    "Flood susceptibility across the Vasai–Virar study area.",
+    "Explore flood susceptibility from Mumbai and Thane to Alibag and Karjat.",
   ],
   map: [
     "Interactive flood map",
@@ -68,17 +69,19 @@ const headings = {
 };
 function currentPage(): Page {
   return (
-    tabs.find((t) => t[0] === window.location.hash.slice(1))?.[0] || "overview"
+    tabs.find(
+      (t) => t[0] === window.location.hash.slice(1).split("?")[0],
+    )?.[0] || "overview"
   );
 }
 function StudyCard({ data }: { data: Dashboard }) {
   const cards = [
     {
-      label: "Study area",
+      label: "Analysed area",
       icon: Scan,
       value: fmt(data.area),
       unit: "km²",
-      note: "Total mapped coverage",
+      note: "Combined area of analysed zones",
       tone: "forest",
     },
     {
@@ -200,7 +203,7 @@ function Indicators({ regions }: { regions: Region[] }) {
             <Mountain />
             Environmental indicators
           </h2>
-          <p>Average sample conditions across analysed zones</p>
+          <p>Average conditions across the selected study zones</p>
         </div>
       </div>
       <div className="indicators">
@@ -324,9 +327,48 @@ function Analysis({ data }: { data: Data }) {
     </>
   );
 }
-function Sources({ data }: { data: Data }) {
+function Sources({ data, scope }: { data: Data; scope: Scope }) {
   return (
     <>
+      <section className="panel detail evidence-guide">
+        <h2>
+          <BookOpen />
+          Reading the evidence
+        </h2>
+        <p>
+          {scope === "mmr"
+            ? "Regional zones summarise terrain and proximity to mapped water. A higher class flags locations for closer investigation of drainage and exposure."
+            : "Vasai–Virar is a separate 18-zone teaching example with illustrative geography and assigned environmental values."}
+        </p>
+        <div className="evidence-columns">
+          <div>
+            <strong>Sentinel-1 radar</strong>
+            <p>
+              Radar can observe through cloud. Comparing calibrated scenes from
+              compatible passes can reveal newly dark open-water candidates.
+              Open the 31 January 2025 Thane Creek image in the flood map. The
+              Python project also includes a two-date change processor.
+            </p>
+          </div>
+          <div>
+            <strong>Sentinel-2 optical</strong>
+            <p>
+              Green and near-infrared reflectance help identify visible water on
+              clear pixels. A single acquisition can include permanent and tidal
+              water.
+            </p>
+          </div>
+          <div>
+            <strong>Community exposure</strong>
+            <p>
+              The regional map includes 2024 monsoon rainfall, 2020 built-up
+              surface and 2020 population density as context. The terrain score
+              uses elevation, slope and mapped water proximity. Drain capacity
+              is unavailable.
+            </p>
+          </div>
+        </div>
+      </section>
       <div className="source-grid">
         {data.sources.map((s) => (
           <article className="panel detail" key={s.name}>
@@ -350,6 +392,18 @@ function Sources({ data }: { data: Data }) {
             </dl>
             <p>{s.method}</p>
             <small>{s.limitation}</small>
+            {s.url && (
+              <p>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="source-link"
+                >
+                  View original source
+                </a>
+              </p>
+            )}
           </article>
         ))}
       </div>
@@ -359,7 +413,7 @@ function Sources({ data }: { data: Data }) {
           Methodology
         </h2>
         <p>
-          Each sample input is divided by its reference maximum (80 m elevation,
+          Each zone input is divided by its reference maximum (80 m elevation,
           12° slope, 2,500 m distance) and clipped to 0–1. The score combines
           the inverted values using weights of 40%, 25% and 35%. Lower terrain,
           gentler slopes and closer water receive higher scores.
@@ -371,15 +425,20 @@ function Sources({ data }: { data: Data }) {
           timing or depth.
         </p>
         <p>
-          Verified labels and compatible SAR scenes have not been integrated.
-          Random Forest training and SAR change detection are available in the
-          Python project for suitable inputs.
+          The score is exploratory. Verified training labels are still needed to
+          evaluate predictive accuracy. Random Forest training and SAR change
+          detection are available in the Python project for suitable inputs.
         </p>
       </section>
     </>
   );
 }
+const scopes = {
+  mmr: "Mumbai Metropolitan Region",
+  vasai: "Vasai–Virar detailed study",
+};
 export default function App() {
+  const [scope, setScope] = useState<Scope>("mmr");
   const [page, setPage] = useState<Page>(currentPage),
     [data, setData] = useState<Data | null>(null),
     [error, setError] = useState(""),
@@ -399,13 +458,16 @@ export default function App() {
   useEffect(() => {
     const controller = new AbortController();
     setError("");
-    load(controller.signal)
-      .then(setData)
+    setData(null);
+    load(controller.signal, scope)
+      .then((result) => {
+        if (!controller.signal.aborted) setData(result);
+      })
       .catch((e) => {
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, [retry]);
+  }, [retry, scope]);
   const go = (p: Page) => {
     window.location.hash = p;
   };
@@ -439,14 +501,15 @@ export default function App() {
               aria-expanded={about}
             >
               <i />
-              Demo mode
+              Research atlas
               <ChevronDown size={13} />
             </button>
             {about && (
               <div className="mode-info">
-                <strong>Demonstration dataset</strong>
+                <strong>Academic research atlas</strong>
                 <p>
-                  Sample zone indicators and a rule-based susceptibility score.
+                  Explore regional terrain and water exposure using an
+                  experimental susceptibility score.
                 </p>
                 <a href="#sources" onClick={() => setAbout(false)}>
                   View methodology
@@ -467,16 +530,30 @@ export default function App() {
         <div className="page-heading">
           <div>
             <div className="eyebrow">
-              <span /> VASAI–VIRAR STUDY AREA
+              <span /> MUMBAI METROPOLITAN REGION
             </div>
             <h1>{headings[page][0]}</h1>
-            <p>{headings[page][1]}</p>
+            <p>
+              {scope === "vasai" && page === "overview"
+                ? "Explore the 18-zone Vasai–Virar demonstration study."
+                : headings[page][1]}
+            </p>
           </div>
           <div className="location">
             <MapPin size={17} />
             <div>
-              <strong>Vasai–Virar</strong>
-              <small>Maharashtra, India</small>
+              <label htmlFor="study-scope">Study area</label>
+              <select
+                id="study-scope"
+                value={scope}
+                onChange={(e) => setScope(e.target.value as Scope)}
+              >
+                {Object.entries(scopes).map(([key, name]) => (
+                  <option key={key} value={key}>
+                    {name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </div>
@@ -502,6 +579,31 @@ export default function App() {
                   <MapView regions={data.regions} onExpand={() => go("map")} />
                   <Distribution data={data.dash} />
                 </div>
+                {scope === "mmr" && (
+                  <section className="scene-card">
+                    <div className="scene-images">
+                      <img
+                        src="/satellite/thane-creek-optical.jpg"
+                        alt="Sentinel-2 true-colour extract of Thane Creek"
+                      />
+                      <img
+                        src="/satellite/thane-radar.png"
+                        alt="Sentinel-1 radar backscatter over the same creek"
+                      />
+                    </div>
+                    <div>
+                      <h2>Thane Creek from space</h2>
+                      <p>
+                        Explore optical water candidates from 26 January 2025
+                        and radar backscatter from 31 January over the same
+                        shoreline.
+                      </p>
+                    </div>
+                    <a href="#map?scene=optical" className="pill">
+                      Explore imagery
+                    </a>
+                  </section>
+                )}
                 <div className="overview-grid lower">
                   <Indicators regions={data.regions} />
                   <section className="panel detail">
@@ -511,7 +613,7 @@ export default function App() {
                     </h2>
                     <div className="statusline">
                       <span>
-                        <Check /> Sample zones loaded
+                        <Check /> Analysis zones loaded
                       </span>
                       <b>{data.regions.length}</b>
                     </div>
@@ -537,7 +639,7 @@ export default function App() {
                       <History />
                       Event archive
                     </h2>
-                    <p>Source-backed records for Vasai–Virar</p>
+                    <p>Source-backed records for {scopes[scope]}</p>
                   </div>
                   <span className="pill">{data.events.length} records</span>
                 </div>
@@ -549,7 +651,16 @@ export default function App() {
                         {e.date} · {e.location}
                       </p>
                       <p>{e.information}</p>
-                      <p>Source · {e.source}</p>
+                      <p>
+                        <a
+                          href={e.source}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="source-link"
+                        >
+                          Read event source
+                        </a>
+                      </p>
                     </article>
                   ))
                 ) : (
@@ -570,13 +681,13 @@ export default function App() {
                 )}
               </section>
             )}
-            {page === "sources" && <Sources data={data} />}
+            {page === "sources" && <Sources data={data} scope={scope} />}
           </>
         )}
         <footer>
           <span>
-            <FlaskConical size={15} /> Academic demonstration · Sample
-            susceptibility data
+            <FlaskConical size={15} /> Academic research · Experimental
+            susceptibility index
           </span>
           <span>
             {snapshot ? "Offline dataset snapshot" : "Local data service"}

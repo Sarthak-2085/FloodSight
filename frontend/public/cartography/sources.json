@@ -1,7 +1,61 @@
 {
   "layers": [
-    {"file": "vasai-virar.webp", "bounds": [[19.18,72.58],[19.66,73.12]], "source_zoom": 12},
-    {"file": "region.webp", "bounds": [[18.78,71.84],[20.08,73.88]], "source_zoom": 10}
+    {
+      "file": "vasai-virar.webp",
+      "bounds": [
+        [
+          19.18,
+          72.58
+        ],
+        [
+          19.66,
+          73.12
+        ]
+      ],
+      "source_zoom": 12
+    },
+    {
+      "file": "region.webp",
+      "bounds": [
+        [
+          18.78,
+          71.84
+        ],
+        [
+          20.08,
+          73.88
+        ]
+      ],
+      "source_zoom": 10
+    },
+    {
+      "file": "mmr.webp",
+      "bounds": [
+        [
+          18.35,
+          71.85
+        ],
+        [
+          20.0,
+          74.1
+        ]
+      ],
+      "source_zoom": 10
+    },
+    {
+      "file": "maharashtra.webp",
+      "bounds": [
+        [
+          16.9,
+          68.4
+        ],
+        [
+          21.4,
+          77.8
+        ]
+      ],
+      "source_zoom": 8
+    }
   ],
   "projection": "EPSG:3857 raster image overlays, with bounds expressed as WGS84 latitude/longitude.",
   "cartography": {
@@ -21,5 +75,36 @@
     "period": "Mosaic of source surveys with varying acquisition dates.",
     "processing": "Decoded Terrarium elevation values and calculated illumination from local height differences. Relief shading supplies visual context only."
   },
-  "limitations": "These local basemaps show generalized geography. They provide context for separate demonstration susceptibility zones and contain no verified flood extents."
+  "limitations": "Cartographic context and analysis inputs have different coverage and source scales. Water mapping shows usual mapped water distribution. No observed event flood extent is contained in these map and terrain assets.",
+  "analysis_inputs": {
+    "coverage_west_south_east_north": [
+      72.5798035,
+      18.3994879,
+      73.6200714,
+      19.9604414
+    ],
+    "terrain": {
+      "file": "backend/data/mmr_terrain.tif",
+      "source_zoom": 11,
+      "crs": "EPSG:3857",
+      "projected_pixel_spacing_m": 76.4370283,
+      "dimensions": [
+        1515,
+        2407
+      ],
+      "unit": "metres",
+      "nodata": -32768,
+      "processing": "Decoded 70 Mapzen Terrarium z11 tiles from AWS Open Data, mosaicked on their native Web Mercator pixel grid, cropped to coverage, rounded elevations to the nearest metre and compressed as GeoTIFF. For land analysis 155 source cells below -20 m were set to nodata because of implausible inland negative outliers and marine bathymetry. Ground sample spacing near Mumbai is approximately 72 m. Elevation dates vary by contributing survey."
+    },
+    "water": {
+      "file": "backend/data/mmr_water.geojson",
+      "source_zoom": 11,
+      "crs": "EPSG:4326",
+      "feature_parts": 1185,
+      "provider": "OpenStreetMap contributors via OpenFreeMap / OpenMapTiles",
+      "snapshot": "2026-11-22",
+      "processing": "Decoded water and waterway layers at zoom 11, removed explicitly intermittent features and drains/ditches/swimming pools, clipped each geometry to native tile edges and study coverage, removed invalid fragments and reprojected to WGS84. The resulting 959 polygons and 226 lines represent rivers, lakes, ponds, docks, and the sea. Tile edges split objects into parts; calculate distances to the closest geometry. ODbL applies to the derived water vectors.",
+      "limitations": "Mapped features are generalized at the source tile scale. Small channels may be missing, and seasonal permanence has not been field-verified."
+    }
+  }
 }

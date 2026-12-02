@@ -1,0 +1,23 @@
+{
+  "provider": "European Commission, Joint Research Centre (JRC), Global Human Settlement Layer. Data source attribution is required when reusing.",
+  "edition": "R2023A, epoch 2020, 100 m native World Mollweide grid (ESRI:54009)",
+  "source_tile": "R7_C26",
+  "source_archives": {
+    "pop": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R7_C26.zip",
+    "built": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0_R7_C26.zip"
+  },
+  "area_of_interest_wgs84_west_south_east_north": [
+    72.56,
+    18.44,
+    73.7,
+    19.88
+  ],
+  "processing": "Native equal-area crop enclosing the geographic area of interest; no resampling. Source nodata preserved. Each 100 m square is 0.01 km\u00b2.",
+  "band_1": "Estimated residential population per square kilometre: GHSL GHS-POP persons per 100 m cell multiplied by 100.",
+  "band_2": "Built-up surface area fraction in percent: GHSL GHS-BUILT-S square metres of built-up surface per 10,000 m\u00b2 cell divided by 100.",
+  "interpretation": "Modelled 2020 residential population and mapped built-up surface. These are historical exposure/context estimates; population is not a hazard label. Built-up surface measures building footprint rather than all impermeable surfaces.",
+  "references": [
+    "https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php",
+    "https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "title": "Thane Creek radar backscatter",
+  "image": "/satellite/thane-radar.png",
+  "bounds": [
+    [
+      19.01,
+      72.94
+    ],
+    [
+      19.19,
+      73.04
+    ]
+  ],
+  "acquired_utc": "2025-01-31T01:03:35.987031Z",
+  "scene_id": "S1A_IW_GRDH_1SDV_20250131T010323_20250131T010348_057681_071BF1_rtc",
+  "scene_url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20250131T010323_20250131T010348_057681_071BF1_rtc",
+  "source_product": "Sentinel-1A radiometrically terrain-corrected gamma nought VV",
+  "polarisation": "VV",
+  "relative_orbit": 34,
+  "orbit_direction": "descending",
+  "source_pixel_spacing_m": 10,
+  "display_size": [
+    512,
+    972
+  ],
+  "display_range_db": [
+    -23,
+    1
+  ],
+  "valid_display_pixels": 497664,
+  "projection": "EPSG:3857",
+  "source_crop_url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/72.94,19.01,73.04,19.19/512x972.tif?collection=sentinel-1-rtc&item=S1A_IW_GRDH_1SDV_20250131T010323_20250131T010348_057681_071BF1_rtc&assets=vv",
+  "attribution": "Contains modified Copernicus Sentinel data (2025). RTC processing by Catalyst. Access via Microsoft Planetary Computer.",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "processing": "Cropped the calibrated linear VV gamma-nought band, masked invalid samples, projected to Web Mercator, converted valid intensity to dB (10 log10 I), and applied the fixed grayscale display stretch.",
+  "interpretation": "Dark areas have weaker radar returns. Open water and radar shadow can both appear dark. This single acquisition depicts backscatter, without flood delineation."
+}

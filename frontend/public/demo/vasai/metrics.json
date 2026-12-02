@@ -1,0 +1,1 @@
+{"method":"Weighted terrain score","trained":false,"description":"An experimental index calculated from assigned demonstration values.","weights":{"Elevation":40,"Slope":25,"Distance to water":35}}

@@ -13,6 +13,7 @@ from backend.ml.model import score, CLASSES
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.getenv("FLOODSIGHT_DATA", ROOT / "data")).resolve()
 DB = Path(os.getenv("FLOODSIGHT_DB", ROOT / "outputs" / "catalog.sqlite")).resolve()
+Scope = Literal["mmr", "vasai"]
 SOURCES = [
     {
         "name": "Demonstration analysis zones",
@@ -38,8 +39,8 @@ SOURCES = [
         "name": "Offline topographic basemap",
         "provider": "OpenStreetMap · OpenFreeMap · OpenMapTiles · Mapzen Terrain",
         "kind": "Cartographic context",
-        "coverage": "Vasai–Virar and surroundings",
-        "resolution": "Detailed terrain tiles ~36 m pixel spacing",
+        "coverage": "Mumbai Metropolitan Region and surroundings",
+        "resolution": "Regional overview with higher detail near Vasai–Virar",
         "period": "OSM snapshot 22 Nov 2026 · terrain survey dates vary",
         "method": "Roads, waterways and land cover rendered with terrain relief for offline exploration.",
         "limitation": "Cartographic context only. Basemap pixels do not enter the susceptibility score.",
@@ -56,6 +57,10 @@ class Region(BaseModel):
     area: float
     score: float
     level: str
+    population_density: float | None = None
+    built_pct: float | None = None
+    rainfall: float | None = None
+    locality: str = "Vasai–Virar"
     geometry: dict
 
 
@@ -77,6 +82,7 @@ class Overview(BaseModel):
 
 
 class Source(BaseModel):
+    url: str | None = None
     name: str
     provider: str
     kind: str
@@ -118,6 +124,13 @@ def init_db():
             "INSERT OR REPLACE INTO metadata VALUES ('sources',?)",
             (json.dumps(SOURCES),),
         )
+        event_file = DATA / "events.json"
+        if event_file.is_file():
+            for event in json.loads(event_file.read_text(encoding="utf-8")):
+                con.execute(
+                    "INSERT OR REPLACE INTO events VALUES (:id,:name,:location,:date,:source,:information)",
+                    event,
+                )
         con.commit()
 
 
@@ -127,7 +140,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="FloodSight", version="1.0", lifespan=lifespan)
+app = FastAPI(title="FloodSight", version="2.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -136,8 +149,8 @@ app.add_middleware(
 )
 
 
-def rows():
-    path = DATA / "zones.geojson"
+def rows(scope: Scope = "mmr"):
+    path = DATA / ("mmr_zones.geojson" if scope == "mmr" else "zones.geojson")
     if not path.exists():
         return []
     try:
@@ -159,31 +172,38 @@ def rows():
 
 
 @app.get("/api/health", response_model=Health)
-def health():
-    return {"status": "ok" if rows() else "missing-data", "mode": "demonstration"}
+def health(scope: Scope = "mmr"):
+    return {
+        "status": "ok" if rows(scope) else "missing-data",
+        "mode": "regional screening" if scope == "mmr" else "demonstration",
+    }
 
 
 @app.get("/api/regions", response_model=list[Region])
 @app.get("/api/susceptibility", response_model=list[Region])
-def regions():
-    return rows()
+def regions(scope: Scope = "mmr"):
+    return rows(scope)
 
 
 @app.get("/api/regions/{region_id}", response_model=Region)
 @app.get("/api/susceptibility/{region_id}", response_model=Region)
 def region(region_id: str):
-    for r in rows():
+    for r in rows("vasai" if region_id.startswith("Z") else "mmr"):
         if r.id == region_id:
             return r
     raise HTTPException(404, "Unknown study zone.")
 
 
 @app.get("/api/flood-events", response_model=list[Event])
-def events():
+def events(scope: Scope = "mmr"):
     with closing(sqlite3.connect(DB)) as con:
         con.row_factory = sqlite3.Row
         return [
-            dict(row) for row in con.execute("SELECT * FROM events ORDER BY date DESC")
+            dict(row)
+            for row in con.execute(
+                "SELECT * FROM events WHERE ? = 'mmr' OR location LIKE '%Vasai%' OR location LIKE '%Virar%' ORDER BY date DESC",
+                (scope,),
+            )
         ]
 
 
@@ -198,26 +218,35 @@ def extent(event_id: str):
 
 
 @app.get("/api/metrics", response_model=Metrics)
-def metrics():
+def metrics(scope: Scope = "mmr"):
     return dict(
         method="Weighted terrain score",
         trained=False,
-        description="An experimental index on a 0–100 scale. Higher scores indicate greater relative susceptibility under the demonstration assumptions.",
+        description=(
+            "An experimental index on a 0–100 scale. Higher scores indicate lower, flatter terrain nearer mapped water. Rainfall and settlement layers provide separate context."
+            if scope == "mmr"
+            else "An experimental index calculated from assigned demonstration values."
+        ),
         weights={"Elevation": 40, "Slope": 25, "Distance to water": 35},
     )
 
 
 @app.get("/api/data-sources", response_model=list[Source])
-def sources():
+def sources(scope: Scope = "mmr"):
     with closing(sqlite3.connect(DB)) as con:
-        return json.loads(
+        catalog = json.loads(
             con.execute("SELECT value FROM metadata WHERE key='sources'").fetchone()[0]
         )
 
+    regional_file = DATA / "mmr_sources.json"
+    if scope == "mmr" and regional_file.is_file():
+        return json.loads(regional_file.read_text(encoding="utf-8")) + [catalog[-1]]
+    return catalog if scope == "vasai" else [catalog[-1]]
+
 
 @app.get("/api/dashboard", response_model=Overview)
-def dashboard():
-    data = rows()
+def dashboard(scope: Scope = "mmr"):
+    data = rows(scope)
     area = sum(r.area for r in data)
     high = sum(r.area for r in data if r.level in CLASSES[3:])
     dist = [
@@ -239,9 +268,9 @@ def dashboard():
         overall=overall,
         high_area=high,
         high_percent=100 * high / area if area else 0,
-        events=len(events()),
+        events=len(events(scope)),
         distribution=dist,
-        demo=True,
+        demo=(scope == "vasai"),
     )
 
 

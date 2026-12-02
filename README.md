@@ -1,6 +1,6 @@
 # FloodSight
 
-FloodSight is a free, offline-capable academic atlas for exploring relative flood susceptibility in Vasai–Virar, Maharashtra. It combines local map assets, a Python geospatial pipeline and a typed React application. The project explores how terrain and proximity to water can affect relative susceptibility in a coastal urban region.
+FloodSight is a free, offline-capable academic atlas for exploring relative flood susceptibility across a published Mumbai Metropolitan Region (MMR) study footprint, Maharashtra. A second study setting retains the original Vasai–Virar teaching dataset. It combines local map assets, a Python geospatial pipeline and a typed React application. The project explores how terrain and proximity to water can affect relative susceptibility in a coastal urban region.
 
 ## Try it on Windows
 
@@ -34,9 +34,9 @@ Open http://127.0.0.1:5173. Vite proxies /api requests to FastAPI on port 8000. 
 ## What to explore
 
 - **Overview** shows projected study area, zone counts, area-weighted classification, high and very-high area, environmental indicators and event availability.
-- **Flood map** supports pan, zoom, recenter, zone selection, susceptibility shading, outlines and basemap visibility. An optional hand-drawn simulated water extent demonstrates how a separate extent layer appears.
+- **Flood map** supports pan, zoom, recenter, zone selection, susceptibility shading, outlines and basemap visibility. Choose elevation, slope, water proximity, 2024 monsoon rainfall, built-up share or population density. Explore locality groups or compare two January 2025 satellite observations over Thane Creek. The local Vasai–Virar example retains its optional simulated extent.
 - **Analysis** ranks zones by score and supports name search and susceptibility-class filters.
-- **Flood events** reads a local SQLite archive. It starts empty because this release includes zero verified event records.
+- **Flood events** reads a local SQLite archive. Its MMR archive includes the 26 July 2005 Mumbai flood and the 27 July 2019 Badlapur–Vangani rail flooding. Each links to an official source. The local Vasai–Virar archive is empty.
 - **Data sources** documents provenance, processing, resolution, coverage and scoring assumptions.
 
 ## Project structure and data flow
@@ -68,14 +68,36 @@ React uses TypeScript, Tailwind CSS, Lucide, Recharts and Leaflet. FastAPI retur
 
 | Layer | Origin and coverage | Interpretation |
 | --- | --- | --- |
-| Streets, waterways, land cover and labels | OpenStreetMap contributors, OpenMapTiles schema and OpenFreeMap snapshot of 22 November 2026, covering Vasai–Virar and its surroundings | Generalised geographic context. Offline rendering uses two map extents. |
-| Relief | Mapzen Terrarium tiles on AWS Open Data. Detailed source tile spacing is approximately 36 m at this latitude. Original survey resolution and dates vary. | Decoded elevations rendered as shaded relief. This imagery supplies visual context only. |
-| Study envelope and 18 zones | A hand-drawn coastal study envelope partitioned around named localities | Demonstration geography. The boundary and zone names do not assert official municipal or ward boundaries. |
-| Zone inputs | Hand-assigned demonstration elevation, slope and water distance | These sample values drive the displayed score. No rainfall or observed flood depth is included. |
-| Simulated water extent | One hand-drawn example polygon, enabled from Layers | Interface demonstration only. |
-| Historical events | Empty local SQLite archive | No local events, dates or measurements have been asserted without a source. |
+| Regional study outline | WRI-published ArcGIS MMR Boundary layer, generalised to 0.00035° | Published research footprint. Its boundary vintage and statutory status are unspecified. The analysed area excludes mapped open water and differs from the full official planning area. |
+| Study grid | 4 km UTM 43N lattice intersected with the regional land outline | 426 cells covering approximately 5,354 km², named using 28 nearby reference places. These place labels do not imply administrative jurisdiction. |
+| Terrain | Mapzen Terrain Tiles via AWS Open Data, zoom 11 | Elevation in metres and terrain slope in degrees, summarised from valid underlying pixels. Approximately 72 m ground spacing. Extreme values below −20 m excluded. |
+| Water proximity | OSM water polygons and waterways via OpenFreeMap, zoom 11 | Metric distance from a cell's representative interior point to the nearest mapped water feature, including the sea. Missing small drains and coastal tides affect interpretation. |
+| Rainfall | UCSB Climate Hazards Center, CHIRPS v3 monthly, 0.05° | June–September 2024 total in mm at the cell's representative point. A contextual seasonal indicator. |
+| Population and built-up surface | European Commission JRC, GHSL R2023A, epoch 2020, 100 m | Mean valid-pixel residential density (people/km²) and built-up surface share (%). Exposure indicators are displayed separately from terrain susceptibility. |
+| Optical observation | Copernicus Sentinel-2B, 26 January 2025, Thane Creek | True colour and cloud-screened NDWI water candidates. The map can toggle the mask. Single-date water includes permanent and tidal water. |
+| Radar observation | Copernicus Sentinel-1A, 31 January 2025, Thane Creek · Catalyst RTC via Microsoft Planetary Computer | VV gamma-nought backscatter displayed from −23 to +1 dB. The optical and radar images have the same footprint and different acquisition dates. |
+| Historical flood events | IMD seasonal report and Government of India Press Information Bureau | Two dated reports. Neither supplies an event inundation polygon. |
+| Vasai–Virar teaching example | Original 18 illustrative zones and assigned attributes | A separate local demonstration. Its records are excluded from regional totals. |
 
-Full tile provenance, source URLs, attribution and coverage are in frontend/public/cartography/sources.json. [OpenStreetMap copyright](https://www.openstreetmap.org/copyright) · [OpenFreeMap](https://openfreemap.org/) · [Mapzen Terrain](https://registry.opendata.aws/terrain-tiles/) · [Terrain data credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+Attribution and source URLs are bundled in backend/data/mmr_sources.json, backend/data/mmr_boundary.geojson, backend/data/mmr_exposure.source.json, frontend/public/satellite/ and frontend/public/cartography/sources.json. The derived waterways use OpenStreetMap data under ODbL. Contains modified Copernicus Sentinel data (2025). [OpenStreetMap copyright](https://www.openstreetmap.org/copyright) · [OpenFreeMap](https://openfreemap.org/) · [Mapzen Terrain credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) · [MMR research outline](https://services.arcgis.com/hBEMHCkbQdfV906F/arcgis/rest/services/BoundaryMapMMR_WFL1/FeatureServer/1).
+
+### Rebuild the study layers
+
+The downloadable edition already contains the required inputs and outputs. Run the regional aggregation offline from the project root with the command below. It clips a projected 4 km lattice to the research outline after subtracting mapped water, simplifies the land edge by 30 m and retains cells with usable DEM values. A cell's representative point supplies its water distance, rainfall pixel and nearest reference place. Settlement means use the original equal-area raster.
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.data.build_mmr
+.\.venv\Scripts\python.exe -m backend.export_demo
+```
+
+Optional source refreshes use the public source services and require internet access. The existing map runs offline without these commands.
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.geospatial.optical
+.\.venv\Scripts\python.exe -m backend.geospatial.radar_view
+.\.venv\Scripts\python.exe -m backend.geospatial.rainfall
+.\.venv\Scripts\python.exe -m backend.geospatial.exposure
+```
 
 ### Susceptibility method
 
@@ -95,7 +117,7 @@ From the project folder, these example commands accept your own input files. Kee
 .\.venv\Scripts\python.exe -m backend.geospatial sar before_db.tif after_db.tif candidates.geojson --threshold -17 --permanent-water permanent_water.tif
 ```
 
-The terrain pipeline validates polygons and CRS, warps the DEM to the study UTM projection, masks each zone, accounts for raster cell spacing and computes slope in degrees from elevation gradients. Use a single-band, metre-valued, georeferenced DEM intersecting the supplied zones. Missing raster cells are excluded. The SAR pipeline requires externally calibrated, terrain-corrected dB rasters from compatible orbits and polarizations on the same grid. A previously brighter pixel becoming darker than the chosen threshold is a candidate for new open water. Nodata and optional permanent water (nonzero mask pixels) are excluded before polygonisation. Wind, shadows, vegetation and urban scattering can cause errors. No Sentinel-1 scenes have been processed for this release.
+The terrain pipeline validates polygons and CRS, warps the DEM to the study UTM projection, masks each zone, accounts for raster cell spacing and computes slope in degrees from elevation gradients. Use a single-band, metre-valued, georeferenced DEM intersecting the supplied zones. Missing raster cells are excluded. The SAR pipeline requires externally calibrated, terrain-corrected dB rasters from compatible orbits and polarizations on the same grid. A previously brighter pixel becoming darker than the chosen threshold is a candidate for new open water. Nodata and optional permanent water (nonzero mask pixels) are excluded before polygonisation. Wind, shadows, vegetation and urban scattering can cause errors. The Thane Creek radar observation is one real VV acquisition. The atlas includes no validated before/after SAR inundation product.
 
 ### Experimental machine learning
 
@@ -118,12 +140,12 @@ All endpoints use GET. Local API responses are the source for the dashboard, map
 | /api/dashboard | Area, class counts, area-weighted summary and event count |
 | /api/regions and /api/regions/{region_id} | Geometry, indicators, area and score |
 | /api/susceptibility and /api/susceptibility/{region_id} | Zone-level classifications and input factors |
-| /api/flood-events | Sourced historical records, initially empty |
+| /api/flood-events | Sourced historical records within the selected study |
 | /api/flood-extent/{event_id} | Available event GeoJSON, otherwise HTTP 404 |
 | /api/metrics | Active scoring method, weights and training status |
 | /api/data-sources | Dataset descriptions and limitations |
 
-The default database is backend/outputs/catalog.sqlite. FLOODSIGHT_DB overrides its path. FLOODSIGHT_DATA selects a data directory containing zones.geojson. An absent zone file yields empty lists and a missing-data health status. Invalid region IDs return HTTP 404. Invalid geometry or scoring inputs produce HTTP 422.
+The regional scope is the default for collections and dashboard queries. Pass ?scope=vasai for the local study. Zone IDs are unique across both studies. The default database is backend/outputs/catalog.sqlite. FLOODSIGHT_DB overrides its path. FLOODSIGHT_DATA selects a data directory containing mmr_zones.geojson and zones.geojson. An absent zone file yields empty lists and a missing-data health status. Invalid region IDs return HTTP 404. Invalid geometry or scoring inputs produce HTTP 422.
 
 ## Verification
 
@@ -154,4 +176,4 @@ Open http://127.0.0.1:8080. To return to the live local API edition, run the nor
 
 ## Limitations and next research steps
 
-The application is designed for academic exploration. A real susceptibility study needs measured inputs, independently labelled spatial observations, appropriate baselines and validation. Rainfall intensity, drainage capacity, tides, soil infiltration and building vulnerability are outside this demonstration. A defensible next step is to replace the illustrative envelope with sourced boundaries, process a documented local DEM, add dated and attributed flood records and evaluate spatially separated predictions against those observations.
+This is an academic screening atlas. Its 4 km grid cannot resolve building or street-level inundation. The regional outline represents a published study footprint. The terrain score weights are experimental, and no local accuracy percentage has been validated. Rainfall totals and settlement estimates come from different periods and describe context. Local drainage capacity, tides, embankments, storm duration and building vulnerability would require additional data. Future work should validate event-specific SAR change against independent observations and assess the classifier on geographically separated labelled data.

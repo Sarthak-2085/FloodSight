@@ -1,0 +1,41 @@
+{
+  "title": "Thane Creek · Sentinel-2 optical observation",
+  "scene": "S2B_43QBB_20250126_0_L2A",
+  "acquisition_utc": "2025-01-26T05:53:43.147000Z",
+  "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_43QBB_20250126_0_L2A",
+  "source_product": "S2B_MSIL2A_20250126T054019_N0511_R005_T43QBB_20250126T075322.SAFE",
+  "attribution": "Contains modified Copernicus Sentinel data (2025), accessed through Element 84 Earth Search and the public Sentinel-2 COG archive.",
+  "assets": {
+    "green": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/Q/BB/2025/1/S2B_43QBB_20250126_0_L2A/B03.tif",
+    "nir": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/Q/BB/2025/1/S2B_43QBB_20250126_0_L2A/B08.tif",
+    "scl": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/Q/BB/2025/1/S2B_43QBB_20250126_0_L2A/SCL.tif",
+    "visual": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/Q/BB/2025/1/S2B_43QBB_20250126_0_L2A/TCI.tif"
+  },
+  "leaflet_bounds": [
+    [
+      19.01,
+      72.94
+    ],
+    [
+      19.19,
+      73.04
+    ]
+  ],
+  "display_crs": "EPSG:3857",
+  "dimensions": [
+    526,
+    1002
+  ],
+  "ground_sampling": "Approximately 20 m display grid. Source B03 and B08 are 10 m. Scene classification uses 20 m pixels.",
+  "observation": "True-colour extract from the provider's visual COG.",
+  "method": "Scaled L2A surface reflectance with the COG's applied BOA offset respected. Bilinear B03/B08 resampling, nearest-neighbour SCL. NDWI = (green − near infrared) / (green + near infrared). Water candidate threshold > 0.10.",
+  "valid_classes": [
+    4,
+    5,
+    6
+  ],
+  "interpretation": "One dry-season acquisition. Water candidates may include creeks, tidewater, ponds or spectral errors. Detecting flood change requires compatible before-and-after observations and validation. No flood measurements are inferred.",
+  "valid_pixels": 507445,
+  "candidate_pixels": 108870,
+  "total_pixels": 527052
+}

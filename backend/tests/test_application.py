@@ -26,18 +26,19 @@ def test_dashboard(client):
     assert client.get("/api/health").json()["status"] == "ok"
     d = main.Overview.model_validate(client.get("/api/dashboard").json())
     regions = client.get("/api/regions").json()
-    assert d.zones == len(regions) == 18 and d.demo
+    assert d.zones == len(regions) == 426 and not d.demo
     assert d.area == pytest.approx(sum(r["area"] for r in regions))
     assert d.high_area == pytest.approx(
         sum(r["area"] for r in regions if r["level"] in ("High", "Very high"))
     )
     assert sum(b.count for b in d.distribution) == d.zones
     for name in ["regions", "susceptibility"]:
-        assert client.get("/api/" + name + "/Z01").json() == regions[0]
+        assert client.get("/api/" + name + "/" + regions[0]["id"]).json() == regions[0]
         assert client.get("/api/" + name + "/absent").status_code == 404
-    assert client.get("/api/flood-events").json() == []
+    assert len(client.get("/api/flood-events").json()) == d.events == 2
+    assert client.get("/api/flood-events?scope=vasai").json() == []
     assert client.get("/api/flood-extent/absent").status_code == 404
-    assert len(client.get("/api/data-sources").json()) == 3
+    assert len(client.get("/api/data-sources").json()) >= 7
     assert not client.get("/api/metrics").json()["trained"]
 
 
@@ -141,3 +142,34 @@ def test_experimental_forest_roundtrip(tmp_path):
     assert set(metrics["feature_importance"]) == set(saved["features"])
     with pytest.raises(ValueError):
         train(frame.drop(columns="label"), path)
+
+
+def test_metro_and_local_are_separate(client):
+    local = client.get("/api/dashboard?scope=vasai").json()
+    assert local["zones"] == 18 and local["demo"]
+    assert 216 < local["area"] < 217
+    rs = client.get("/api/regions").json()
+    assert {
+        "Thane",
+        "South Mumbai",
+        "Navi Mumbai",
+        "Alibag",
+        "Karjat",
+        "Vasai–Virar",
+    } <= {z["locality"] for z in rs}
+    assert all(z["rainfall"] is None or z["rainfall"] >= 0 for z in rs)
+    assert all(z["built_pct"] is None or 0 <= z["built_pct"] <= 100 for z in rs)
+    assert client.get("/api/regions/Z01").json()["name"] == "Arnala"
+    assert client.get("/api/regions?scope=other").status_code == 422
+
+
+def test_optical_water_requires_clear_valid_pixels():
+    from backend.geospatial.optical import classify
+
+    valid, water = classify(
+        np.array([0.5, 0.5, 0.1, 0]),
+        np.array([0.1, 0.1, 0.5, 0]),
+        np.array([6, 9, 4, 6]),
+    )
+    assert water.tolist() == [True, False, False, False]
+    assert valid.tolist() == [True, False, True, False]
