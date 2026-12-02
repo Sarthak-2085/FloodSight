@@ -1,0 +1,25 @@
+{
+  "layers": [
+    {"file": "vasai-virar.webp", "bounds": [[19.18,72.58],[19.66,73.12]], "source_zoom": 12},
+    {"file": "region.webp", "bounds": [[18.78,71.84],[20.08,73.88]], "source_zoom": 10}
+  ],
+  "projection": "EPSG:3857 raster image overlays, with bounds expressed as WGS84 latitude/longitude.",
+  "cartography": {
+    "provider": "OpenFreeMap, OpenMapTiles, OpenStreetMap contributors",
+    "source": "https://tiles.openfreemap.org/planet/20261122_124456_pt/{z}/{x}/{y}.pbf",
+    "attribution_url": "https://openfreemap.org/",
+    "license": "OpenStreetMap data licensed under ODbL",
+    "license_url": "https://www.openstreetmap.org/copyright",
+    "processing": "Decoded public vector tiles and rendered land cover, land use, parks, waterways, transport networks and towns. Labels are generalized for readability."
+  },
+  "terrain": {
+    "provider": "Mapzen Terrain Tiles via AWS Open Data",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+    "documentation": "https://registry.opendata.aws/terrain-tiles/",
+    "attribution_url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+    "resolution": "Source tile pixel spacing is approximately 36 metres at zoom 12 near 19.4 degrees north, and 144 metres at zoom 10. Actual elevation source resolution varies.",
+    "period": "Mosaic of source surveys with varying acquisition dates.",
+    "processing": "Decoded Terrarium elevation values and calculated illumination from local height differences. Relief shading supplies visual context only."
+  },
+  "limitations": "These local basemaps show generalized geography. They provide context for separate demonstration susceptibility zones and contain no verified flood extents."
+}

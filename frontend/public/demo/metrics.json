@@ -1,0 +1,1 @@
+{"method":"Weighted terrain score","trained":false,"description":"An experimental index on a 0–100 scale. Higher scores indicate greater relative susceptibility under the demonstration assumptions.","weights":{"Elevation":40,"Slope":25,"Distance to water":35}}
