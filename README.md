@@ -2,6 +2,8 @@
 
 FloodSight is a free, offline-capable academic atlas for exploring relative flood susceptibility across a published Mumbai Metropolitan Region (MMR) study footprint, Maharashtra. A second study setting retains the original Vasai–Virar teaching dataset. It combines local map assets, a Python geospatial pipeline and a typed React application. The project explores how terrain and proximity to water can affect relative susceptibility in a coastal urban region.
 
+Live : https://floodsight-blue.vercel.app/
+
 ## Try it on Windows
 
 Install 64-bit Python 3.12 and Node.js 22 or 24 with npm. Extract the project and open PowerShell in the folder containing this README. Internet access is needed once to install dependencies. The running local application needs no keys or external map services.
