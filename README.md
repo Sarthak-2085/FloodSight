@@ -1,189 +1,131 @@
 # FloodSight
 
-FloodSight is a free, offline-capable academic atlas for exploring relative flood susceptibility across a published Mumbai Metropolitan Region (MMR) study footprint, Maharashtra. A second study setting retains the original Vasai–Virar teaching dataset. It combines local map assets, a Python geospatial pipeline and a typed React application. The project explores how terrain and proximity to water can affect relative susceptibility in a coastal urban region.
+### Exploring Relative Flood Susceptibility Across Mumbai Metropolitan Region
 
-Live : https://floodsight-blue.vercel.app/
+FloodSight is a free, offline-capable academic atlas that visualizes relative flood susceptibility across the Mumbai Metropolitan Region (MMR), Maharashtra. It combines geospatial analysis, terrain indicators, environmental datasets, and an interactive React dashboard to explore flood-prone areas.
 
-## Try it on Windows
+**Live Demo:** [https://floodsight-blue.vercel.app/](https://floodsight-blue.vercel.app/)
 
-Install 64-bit Python 3.12 and Node.js 22 or 24 with npm. Extract the project and open PowerShell in the folder containing this README. Internet access is needed once to install dependencies. The running local application needs no keys or external map services.
+## Key Features
 
-### Install and build
+- **Interactive Flood Map:** Explore susceptibility zones with pan, zoom, selection, and multiple map layers.
+- **Environmental Layers:** Visualize elevation, slope, water proximity, rainfall, built-up share, and population density.
+- **Zone Analysis:** Rank regions by susceptibility score and filter by classification.
+- **Satellite Comparison:** Explore Sentinel-2 optical and Sentinel-1 radar observations over Thane Creek.
+- **Historical Flood Archive:** Access documented events, including the 2005 Mumbai floods and 2019 Badlapur–Vangani rail flooding.
+- **Data Transparency:** Review data sources, processing methods, assumptions, and limitations.
+- **Offline Support:** Run the complete application locally without external map services or API keys.
+
+## Technology Stack
+
+| Component     | Technologies                         |
+| ------------- | ------------------------------------ |
+| Frontend      | React, TypeScript, Tailwind CSS      |
+| Mapping       | Leaflet                              |
+| Backend       | Python, FastAPI                      |
+| Geospatial    | GeoPandas, Shapely, Rasterio, PyProj |
+| Data Analysis | NumPy, Pandas, Scikit-learn          |
+| Database      | SQLite                               |
+| Visualization | Recharts                             |
+
+## Susceptibility Methodology
+
+FloodSight calculates an experimental relative susceptibility score using three terrain factors:
+
+- Elevation – 40%
+- Slope – 25%
+- Proximity to water – 35%
+
+Each factor is normalized and combined into a score from 0–100, classified into five categories:
+
+Very Low, Low, Moderate, High, and Very High.
+
+The MMR study uses a 4 km grid comprising **426 zones covering approximately 5,354 km²**.
+
+## Data Sources
+
+The project integrates publicly available datasets:
+
+- WRI – MMR research boundary
+- Mapzen Terrain Tiles – Elevation and slope
+- OpenStreetMap / OpenFreeMap – Water features
+- CHIRPS – Rainfall data
+- European Commission JRC GHSL – Population and built-up data
+- Copernicus Sentinel-1 and Sentinel-2 – Satellite observations
+- IMD and Government of India PIB – Historical flood reports
+
+## Run Locally (Windows)
+
+**Requirements:** Python 3.12 (64-bit), Node.js 22 or 24, and npm.
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/Sarthak-2085/FloodSight.git
+cd FloodSight
+```
+
+2. Install backend dependencies:
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+```
+
+3. Install frontend dependencies and build:
+
+```powershell
 npm.cmd --prefix frontend ci
 npm.cmd --prefix frontend run build
 ```
 
-### Run the complete app
+4. Start the application:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000 in a browser. The production frontend and FastAPI share this address. Swagger UI is at http://127.0.0.1:8000/docs and the schema is at http://127.0.0.1:8000/openapi.json. The interactive Swagger viewer loads its UI assets from a CDN. The map and dashboard assets are bundled locally.
+5. Open [**http://127.0.0.1:8000**](http://127.0.0.1:8000)
 
-For frontend development, leave the backend running and open a second PowerShell window in the project folder.
+API documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-```powershell
-npm.cmd --prefix frontend run dev -- --host 127.0.0.1
-```
+Internet is required for initial dependency installation. The bundled application runs locally without external map services.
 
-Open http://127.0.0.1:5173. Vite proxies /api requests to FastAPI on port 8000. Press Ctrl+C in a terminal to stop its service. These commands call the virtual environment directly and require no PowerShell activation-policy changes.
-
-## What to explore
-
-- **Overview** shows projected study area, zone counts, area-weighted classification, high and very-high area, environmental indicators and event availability.
-- **Flood map** supports pan, zoom, recenter, zone selection, susceptibility shading, outlines and basemap visibility. Choose elevation, slope, water proximity, 2024 monsoon rainfall, built-up share or population density. Explore locality groups or compare two January 2025 satellite observations over Thane Creek. The local Vasai–Virar example retains its optional simulated extent.
-- **Analysis** ranks zones by score and supports name search and susceptibility-class filters.
-- **Flood events** reads a local SQLite archive. Its MMR archive includes the 26 July 2005 Mumbai flood and the 27 July 2019 Badlapur–Vangani rail flooding. Each links to an official source. The local Vasai–Virar archive is empty.
-- **Data sources** documents provenance, processing, resolution, coverage and scoring assumptions.
-
-## Project structure and data flow
+## Project Structure
 
 ```text
 FloodSight/
-  backend/
-    main.py                FastAPI routes, response schemas and SQLite catalog
-    data/                  Illustrative polygons and reproducible zone generator
-    geospatial/            Vector validation, DEM processing and SAR comparison
-    ml/                    Transparent score and optional Random Forest CLI
-    tests/                 API, missing-data, raster and classifier checks
-    export_demo.py         Export validated API responses for static hosting
-    outputs/               Runtime SQLite database, created on first launch
-    requirements.txt
-  frontend/
-    src/                   React views, Leaflet map, API client and styles
-    public/cartography/    Offline map images and detailed source credits
-    public/demo/           Exported FastAPI responses for the hosted edition
-    tests/                 Component tests and live API integration test
-    package-lock.json
-  dist/                    Production frontend, generated by Vite
-  README.md
+├── backend/
+│   ├── data/
+│   ├── geospatial/
+│   ├── ml/
+│   ├── tests/
+│   └── main.py
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   └── tests/
+├── dist/
+└── README.md
 ```
 
-React uses TypeScript, Tailwind CSS, Lucide, Recharts and Leaflet. FastAPI returns Pydantic-validated JSON. GeoPandas and Shapely validate polygons and use PyProj through GeoPandas for projection. Rasterio and NumPy process local rasters. Pandas and scikit-learn support independently supplied labelled training data. SQLite holds event records and dataset metadata. There is no paid data dependency, account requirement for local use, container or background training job.
+## Important Limitations
 
-## Data and interpretation
+FloodSight is an academic screening and visualization tool, not a flood forecasting or early-warning system.
 
-| Layer | Origin and coverage | Interpretation |
-| --- | --- | --- |
-| Regional study outline | WRI-published ArcGIS MMR Boundary layer, generalised to 0.00035° | Published research footprint. Its boundary vintage and statutory status are unspecified. The analysed area excludes mapped open water and differs from the full official planning area. |
-| Study grid | 4 km UTM 43N lattice intersected with the regional land outline | 426 cells covering approximately 5,354 km², named using 28 nearby reference places. These place labels do not imply administrative jurisdiction. |
-| Terrain | Mapzen Terrain Tiles via AWS Open Data, zoom 11 | Elevation in metres and terrain slope in degrees, summarised from valid underlying pixels. Approximately 72 m ground spacing. Extreme values below −20 m excluded. |
-| Water proximity | OSM water polygons and waterways via OpenFreeMap, zoom 11 | Metric distance from a cell's representative interior point to the nearest mapped water feature, including the sea. Missing small drains and coastal tides affect interpretation. |
-| Rainfall | UCSB Climate Hazards Center, CHIRPS v3 monthly, 0.05° | June–September 2024 total in mm at the cell's representative point. A contextual seasonal indicator. |
-| Population and built-up surface | European Commission JRC, GHSL R2023A, epoch 2020, 100 m | Mean valid-pixel residential density (people/km²) and built-up surface share (%). Exposure indicators are displayed separately from terrain susceptibility. |
-| Optical observation | Copernicus Sentinel-2B, 26 January 2025, Thane Creek | True colour and cloud-screened NDWI water candidates. The map can toggle the mask. Single-date water includes permanent and tidal water. |
-| Radar observation | Copernicus Sentinel-1A, 31 January 2025, Thane Creek · Catalyst RTC via Microsoft Planetary Computer | VV gamma-nought backscatter displayed from −23 to +1 dB. The optical and radar images have the same footprint and different acquisition dates. |
-| Historical flood events | IMD seasonal report and Government of India Press Information Bureau | Two dated reports. Neither supplies an event inundation polygon. |
-| Vasai–Virar teaching example | Original 18 illustrative zones and assigned attributes | A separate local demonstration. Its records are excluded from regional totals. |
+- Susceptibility scores are experimental and have not been locally accuracy-validated.
+- The 4 km grid does not represent street-level or building-level flood risk.
+- Scores are relative indices, not flood probabilities, inundation depths, or return periods.
+- Satellite observations are not validated flood-inundation maps.
+- The project does not include a scientifically trained machine learning model by default.
 
-Attribution and source URLs are bundled in backend/data/mmr_sources.json, backend/data/mmr_boundary.geojson, backend/data/mmr_exposure.source.json, frontend/public/satellite/ and frontend/public/cartography/sources.json. The derived waterways use OpenStreetMap data under ODbL. Contains modified Copernicus Sentinel data (2025). [OpenStreetMap copyright](https://www.openstreetmap.org/copyright) · [OpenFreeMap](https://openfreemap.org/) · [Mapzen Terrain credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) · [MMR research outline](https://services.arcgis.com/hBEMHCkbQdfV906F/arcgis/rest/services/BoundaryMapMMR_WFL1/FeatureServer/1).
+## Future Scope
 
-### Rebuild the study layers
+- Validate susceptibility scores against independently observed flood events.
+- Incorporate event-specific satellite-based flood extent mapping.
+- Improve spatial resolution and drainage representation.
+- Evaluate machine learning models using geographically independent training data.
 
-The downloadable edition already contains the required inputs and outputs. Run the regional aggregation offline from the project root with the command below. It clips a projected 4 km lattice to the research outline after subtracting mapped water, simplifies the land edge by 30 m and retains cells with usable DEM values. A cell's representative point supplies its water distance, rainfall pixel and nearest reference place. Settlement means use the original equal-area raster.
+---
 
-```powershell
-.\.venv\Scripts\python.exe -m backend.data.build_mmr
-.\.venv\Scripts\python.exe -m backend.export_demo
-```
-
-Optional source refreshes use the public source services and require internet access. The existing map runs offline without these commands.
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.geospatial.optical
-.\.venv\Scripts\python.exe -m backend.geospatial.radar_view
-.\.venv\Scripts\python.exe -m backend.geospatial.rainfall
-.\.venv\Scripts\python.exe -m backend.geospatial.exposure
-```
-
-### Susceptibility method
-
-1. Transform valid polygons to WGS 84 / UTM zone 43N (EPSG:32643). Calculate square kilometres from projected square metres. Return geometry in EPSG:4326 for Leaflet.
-2. Divide elevation, slope and water distance by 80 m, 12 degrees and 2,500 m respectively. Clip each result to the interval 0–1 and subtract it from 1.
-3. Sum these three susceptibility factors with weights of 40, 25 and 35. Round to one decimal. The five classes start at scores of 0, 20, 40, 60 and 80.
-4. Classify the area-weighted mean score for the regional summary. Sum the area of High and Very high zones for the high-area card. The donut counts zones. Environmental summary cards use unweighted zone means.
-
-Weights and reference ranges are demonstration assumptions. Explain the output as a relative experimental terrain index. No probability, return period, inundation depth or forecast has been estimated.
-
-### Process your own local rasters
-
-From the project folder, these example commands accept your own input files. Keep outputs separate from the bundled demo until provenance and suitability have been reviewed.
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.geospatial terrain zones.geojson elevation_metres.tif terrain_zones.geojson
-.\.venv\Scripts\python.exe -m backend.geospatial sar before_db.tif after_db.tif candidates.geojson --threshold -17 --permanent-water permanent_water.tif
-```
-
-The terrain pipeline validates polygons and CRS, warps the DEM to the study UTM projection, masks each zone, accounts for raster cell spacing and computes slope in degrees from elevation gradients. Use a single-band, metre-valued, georeferenced DEM intersecting the supplied zones. Missing raster cells are excluded. The SAR pipeline requires externally calibrated, terrain-corrected dB rasters from compatible orbits and polarizations on the same grid. A previously brighter pixel becoming darker than the chosen threshold is a candidate for new open water. Nodata and optional permanent water (nonzero mask pixels) are excluded before polygonisation. Wind, shadows, vegetation and urban scattering can cause errors. The Thane Creek radar observation is one real VV acquisition. The atlas includes no validated before/after SAR inundation product.
-
-### Experimental machine learning
-
-The application always works with the rule-based method. The optional Random Forest experiment accepts a CSV with elevation (metres), slope (degrees), distance (metres), label and spatial_block. Supply independently verified labels using the five class names in the source. Geographical blocks must be disjoint and sufficiently separated for the study's spatial autocorrelation. Repeated observations from the same locality must share a block. Do not train on classes generated by the scoring rule.
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.ml train verified_training.csv forest.joblib
-.\.venv\Scripts\python.exe -m backend.ml predict new_zones.csv forest.joblib
-```
-
-The trainer splits by geographic group before median imputation, checks train/test class coverage, fits 100 trees and saves the complete pipeline. It returns holdout balanced accuracy and feature importances only when the split is usable. Predictions reload the saved model without training again. Load only models you created. The project ships without a trained scientific model, and its synthetic unit-test fixtures are excluded from the dashboard.
-
-## API
-
-All endpoints use GET. Local API responses are the source for the dashboard, map, chart and archive.
-
-| Route | Result |
-| --- | --- |
-| /api/health | Dataset availability and demonstration mode |
-| /api/dashboard | Area, class counts, area-weighted summary and event count |
-| /api/regions and /api/regions/{region_id} | Geometry, indicators, area and score |
-| /api/susceptibility and /api/susceptibility/{region_id} | Zone-level classifications and input factors |
-| /api/flood-events | Sourced historical records within the selected study |
-| /api/flood-extent/{event_id} | Available event GeoJSON, otherwise HTTP 404 |
-| /api/metrics | Active scoring method, weights and training status |
-| /api/data-sources | Dataset descriptions and limitations |
-
-The regional scope is the default for collections and dashboard queries. Pass ?scope=vasai for the local study. Zone IDs are unique across both studies. The default database is backend/outputs/catalog.sqlite. FLOODSIGHT_DB overrides its path. FLOODSIGHT_DATA selects a data directory containing mmr_zones.geojson and zones.geojson. An absent zone file yields empty lists and a missing-data health status. Invalid region IDs return HTTP 404. Invalid geometry or scoring inputs produce HTTP 422.
-
-## Verification
-
-Keep FastAPI running, then use another PowerShell window in the project folder.
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q backend\tests
-$env:FLOODSIGHT_TEST_API = "http://127.0.0.1:8000"
-npm.cmd --prefix frontend test
-npm.cmd --prefix frontend run build
-```
-
-The frontend test suite includes one live integration test that renders the React dashboard from a running FastAPI instance. Without FLOODSIGHT_TEST_API, this test is skipped. Component tests exercise navigation, map selection, layer toggles, chart and map empty states, filters, retry and archive rendering. The production build runs TypeScript checking first.
-
-## Static demonstration edition
-
-The hosted edition reads JSON exported from FastAPI and uses bundled map images. It can be served by an ordinary static file server. To refresh it after changing the demo data, run the following from the project root.
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.export_demo
-$env:VITE_STATIC_DEMO = "1"
-npm.cmd --prefix frontend run build
-Remove-Item Env:VITE_STATIC_DEMO
-py -3.12 -m http.server 8080 --bind 127.0.0.1 --directory dist
-```
-
-Open http://127.0.0.1:8080. To return to the live local API edition, run the normal build again and restart FastAPI.
-
-## Limitations and next research steps
-
-This is an academic screening atlas. Its 4 km grid cannot resolve building or street-level inundation. The regional outline represents a published study footprint. The terrain score weights are experimental, and no local accuracy percentage has been validated. Rainfall totals and settlement estimates come from different periods and describe context. Local drainage capacity, tides, embankments, storm duration and building vulnerability would require additional data. Future work should validate event-specific SAR change against independent observations and assess the classifier on geographically separated labelled data.
-
-## Vercel hosting
-
-The root vercel.json builds the offline web atlas using the committed FastAPI
-response snapshots. Import Sarthak-2085/FloodSight with the repository root as
-the project root. Production pushes to main rebuild the site automatically.
-The Python API and geospatial pipelines run locally with the commands above.
-Refresh the snapshots with backend.export_demo before publishing dataset changes.
+*Built as an academic geospatial project exploring the intersection of AI, environmental data, and urban flood susceptibility.*
