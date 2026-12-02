@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { expect, it, vi } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, waitFor } from "@testing-library/react";
 import App from "../src/App";
 it.skipIf(!process.env.FLOODSIGHT_TEST_API)(
   "renders FastAPI responses in the React application",
@@ -28,9 +28,7 @@ it.skipIf(!process.env.FLOODSIGHT_TEST_API)(
           d.area.toLocaleString("en-IN", { maximumFractionDigits: 1 }),
         ),
       ).toBeTruthy();
-      expect(
-        document.querySelectorAll("path.leaflet-interactive"),
-      ).toHaveLength(d.zones);
+      await waitFor(() => expect(document.querySelectorAll("path.leaflet-interactive")).toHaveLength(d.zones));
     } finally {
       cleanup();
       vi.unstubAllGlobals();
